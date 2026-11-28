@@ -278,7 +278,11 @@ h1 {
 }
 
 .square.mark-o {
-  color: var(--muted);
+  color: var(--ink);
+}
+
+.square.fading-mark {
+  opacity: 0.38;
 }
 
 .square.winning-square {
