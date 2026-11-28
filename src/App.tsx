@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RotateCcw, Trophy } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import './App.css'
 
@@ -42,6 +42,20 @@ function App() {
     localStorage.setItem('tic-tac-toe-scores', JSON.stringify(scores))
   }, [scores])
 
+  useEffect(() => {
+    if (!winner) return
+
+    const timeout = window.setTimeout(() => {
+      setBoard(Array(9).fill(null))
+      setTurn('X')
+      setWinner(null)
+      setWinningCells([])
+      setRound((current) => current + 1)
+    }, 2000)
+
+    return () => window.clearTimeout(timeout)
+  }, [winner])
+
   function play(index: number) {
     if (board[index] || winner) return
 
@@ -62,17 +76,12 @@ function App() {
     }
   }
 
-  function restartRound() {
+  function restartGame() {
     setBoard(Array(9).fill(null))
     setTurn('X')
     setWinner(null)
     setWinningCells([])
-    setRound((current) => current + 1)
-  }
-
-  function resetScores() {
     setScores(emptyScores)
-    restartRound()
     setRound(1)
   }
 
@@ -107,9 +116,11 @@ function App() {
         </header>
 
         <section className="play-area" id="game">
-          <p className="eyebrow">ROUND {String(round).padStart(2, '0')} <span>/</span> LOCAL MULTIPLAYER</p>
-          <h1 aria-live="polite">{headline}</h1>
-          <p className="turn-copy">{subtitle}</p>
+          <div className="game-intro">
+            <p className="eyebrow">ROUND {String(round).padStart(2, '0')} <span>/</span> LOCAL MULTIPLAYER</p>
+            <h1 aria-live="polite">{headline}</h1>
+            <p className="turn-copy">{subtitle}</p>
+          </div>
 
           <div className="score-row" aria-label="Scoreboard">
             <div className={`score-tile player-score ${turn === 'X' && !winner ? 'active' : ''}`}>
@@ -144,21 +155,16 @@ function App() {
             ))}
           </div>
 
-          <Button className="restart-button" type="button" onClick={restartRound}>
+          <Button className="restart-button" type="button" onClick={restartGame}>
             <RotateCcw size={15} strokeWidth={1.8} aria-hidden="true" />
-            Restart round
+            Restart game
           </Button>
           <p className="game-note">Three in a row. Bragging rights forever.</p>
         </section>
 
         <footer className="footer-bar">
           <span>OFFLINE. FACE TO FACE.</span>
-          <span className="footer-actions">
-            <Button type="button" className="reset-scores" variant="ghost" size="sm" onClick={resetScores}>
-              <Trophy size={13} aria-hidden="true" /> Reset scores
-            </Button>
-            <span>Less scrolling. More playing.</span>
-          </span>
+          <span>Less scrolling. More playing.</span>
         </footer>
       </section>
     </main>
